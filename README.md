@@ -18,8 +18,14 @@ Install [solana-verify](https://github.com/solana-foundation/solana-verifiable-b
 
 ```bash
 solana-verify verify-from-repo -um --program-id PowN8zruNzfrgWzfapEoDJ7r8p9UxSbWP13BWNZ9Box \
-  https://github.com/YEET-ORG/proofofwar-contracts --mount-path pinocchio/pow_lootbox --library-name pow_lootbox
+  --library-name pow_lootbox --arch v3 \
+  --base-image solanafoundation/solana-verifiable-build:4.4.2 \
+  --cargo-build-sbf-args="--tools-version v1.58" \
+  https://github.com/YEET-ORG/proofofwar-contracts
 ```
+
+Use `--library-name pow_commerce` for the shop and `pow_clan_war` for Legion War, with that program's address. All three
+build from the repository root (the Cargo workspace), so leave `--mount-path` unset.
 
 The command builds the program in the reproducible Docker image and compares its hash with the program on chain.
 Verification status is also shown on Solana Explorer, Solscan and [verify.osec.io](https://verify.osec.io).
