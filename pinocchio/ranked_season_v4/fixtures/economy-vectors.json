@@ -1,0 +1,934 @@
+{
+  "_doc": "Shared economy vectors for Rust (economy.rs) and TS mirror (v4-economy.ts). base_unit = 1000000 (1u = 1e6 raw). Every raw amount is a decimal STRING (u64/i128 safe for TS); bps, counts, seconds, ranks are JSON numbers. battles[]: {name, stars, destruction_bps, army_bps, defender_hp, zero_holds, expect:{actual_loot,target_loot,defended_credit,shield_secs,eliminated}}. allowance[]: {name, now, gameplay_start, rebuys, expect}. bts2[]: {name, loot_score, defended, life_hp_lost, forgiven_lives, expect} (expect = 2*BTS raw, may be negative). ranking_order[]: {name, a, b, expect} where a/b = {bts2, loot_score, three_star_count, destruction_sum_bps, attacks_done, score_reached_at, wallet_hex(32 bytes)} and expect = ranks_strictly_before(a,b). winners[]: {entrants, qualified, expect}. brackets: {total_weight:[{winners,expect}], bracket_weight:[{rank,winners,expect}]}. prizes: {pool_net, winners, entries:[{rank,expect}], sum_over_ranks:[1,winners] must equal pool_net}. simdata[]: {N, rebuys_1, rebuys_2, gross_prize_pool, pool_fee, direct_rebuy_fees, pool_net}; rebuys_1 = players who bought exactly 1 re-buy, rebuys_2 = players who bought 2 (first re-buys = rebuys_1+rebuys_2, second re-buys = rebuys_2); default config. The 7 rows are the owner's spec rows (values in units in the spec, stored here as raw).",
+  "base_unit": "1000000",
+  "battles": [
+    {
+      "name": "3star vs hp 10u",
+      "stars": 3,
+      "destruction_bps": 10000,
+      "army_bps": 10000,
+      "defender_hp": "10000000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "1000000",
+        "target_loot": "1000000",
+        "defended_credit": "0",
+        "shield_secs": 43200,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "3star vs hp 0.25u eliminates",
+      "stars": 3,
+      "destruction_bps": 10000,
+      "army_bps": 10000,
+      "defender_hp": "250000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "250000",
+        "target_loot": "1000000",
+        "defended_credit": "0",
+        "shield_secs": 43200,
+        "eliminated": true
+      }
+    },
+    {
+      "name": "1star 2999 destruction 9000 army no shield",
+      "stars": 1,
+      "destruction_bps": 2999,
+      "army_bps": 9000,
+      "defender_hp": "10000000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "250000",
+        "target_loot": "250000",
+        "defended_credit": "750000",
+        "shield_secs": 0,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "1star 3000/3300 shields 3h",
+      "stars": 1,
+      "destruction_bps": 3000,
+      "army_bps": 3300,
+      "defender_hp": "10000000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "250000",
+        "target_loot": "250000",
+        "defended_credit": "750000",
+        "shield_secs": 10800,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "1star 3000 destruction 3299 army no shield",
+      "stars": 1,
+      "destruction_bps": 3000,
+      "army_bps": 3299,
+      "defender_hp": "10000000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "250000",
+        "target_loot": "250000",
+        "defended_credit": "750000",
+        "shield_secs": 0,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "0star hold with 2 credited holds gives nothing",
+      "stars": 0,
+      "destruction_bps": 100,
+      "army_bps": 5000,
+      "defender_hp": "10000000",
+      "zero_holds": 2,
+      "expect": {
+        "actual_loot": "0",
+        "target_loot": "0",
+        "defended_credit": "0",
+        "shield_secs": 0,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "0star hold with 1 credited hold gives 1u",
+      "stars": 0,
+      "destruction_bps": 100,
+      "army_bps": 5000,
+      "defender_hp": "10000000",
+      "zero_holds": 1,
+      "expect": {
+        "actual_loot": "0",
+        "target_loot": "0",
+        "defended_credit": "1000000",
+        "shield_secs": 0,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "2star",
+      "stars": 2,
+      "destruction_bps": 6000,
+      "army_bps": 6000,
+      "defender_hp": "10000000",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "500000",
+        "target_loot": "500000",
+        "defended_credit": "500000",
+        "shield_secs": 21600,
+        "eliminated": false
+      }
+    },
+    {
+      "name": "0star vs hp 0 not eliminated flag",
+      "stars": 0,
+      "destruction_bps": 0,
+      "army_bps": 0,
+      "defender_hp": "0",
+      "zero_holds": 0,
+      "expect": {
+        "actual_loot": "0",
+        "target_loot": "0",
+        "defended_credit": "1000000",
+        "shield_secs": 0,
+        "eliminated": false
+      }
+    }
+  ],
+  "allowance": [
+    {
+      "name": "day 0, no rebuys",
+      "now": 1000000,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 3
+    },
+    {
+      "name": "day 4 carry-over",
+      "now": 1345700,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 15
+    },
+    {
+      "name": "day 20 capped",
+      "now": 2728000,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 42
+    },
+    {
+      "name": "day 20, 2 rebuys",
+      "now": 2728000,
+      "gameplay_start": 1000000,
+      "rebuys": 2,
+      "expect": 48
+    },
+    {
+      "name": "before start",
+      "now": 995000,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 3
+    },
+    {
+      "name": "last second of day 0",
+      "now": 1086399,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 3
+    },
+    {
+      "name": "first second of day 1",
+      "now": 1086400,
+      "gameplay_start": 1000000,
+      "rebuys": 0,
+      "expect": 6
+    },
+    {
+      "name": "day 13 reaches cap exactly",
+      "now": 2123200,
+      "gameplay_start": 1000000,
+      "rebuys": 1,
+      "expect": 45
+    }
+  ],
+  "bts2": [
+    {
+      "name": "plan example",
+      "loot_score": "25000000",
+      "defended": "4000000",
+      "life_hp_lost": "3000000",
+      "forgiven_lives": 1,
+      "expect": "38000000"
+    },
+    {
+      "name": "0star hold",
+      "loot_score": "0",
+      "defended": "1000000",
+      "life_hp_lost": "0",
+      "forgiven_lives": 0,
+      "expect": "1000000"
+    },
+    {
+      "name": "1star defended: 0.75 credit, 0.25 lost",
+      "loot_score": "0",
+      "defended": "750000",
+      "life_hp_lost": "250000",
+      "forgiven_lives": 0,
+      "expect": "250000"
+    },
+    {
+      "name": "2star defended: 0.5 credit, 0.5 lost",
+      "loot_score": "0",
+      "defended": "500000",
+      "life_hp_lost": "500000",
+      "forgiven_lives": 0,
+      "expect": "-500000"
+    },
+    {
+      "name": "3star defended: 0 credit, 1 lost",
+      "loot_score": "0",
+      "defended": "0",
+      "life_hp_lost": "1000000",
+      "forgiven_lives": 0,
+      "expect": "-2000000"
+    },
+    {
+      "name": "all zero",
+      "loot_score": "0",
+      "defended": "0",
+      "life_hp_lost": "0",
+      "forgiven_lives": 0,
+      "expect": "0"
+    },
+    {
+      "name": "two forgiven lives, nothing else",
+      "loot_score": "0",
+      "defended": "0",
+      "life_hp_lost": "0",
+      "forgiven_lives": 2,
+      "expect": "-20000000"
+    }
+  ],
+  "ranking_order": [
+    {
+      "name": "higher bts2 first",
+      "a": {
+        "bts2": "100",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "50",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "higher bts2 first (reverse)",
+      "a": {
+        "bts2": "50",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "100",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "negative bts2 ordering",
+      "a": {
+        "bts2": "-2000000",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "-5000000",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "loot_score breaks bts2 tie",
+      "a": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "7",
+        "loot_score": "2000000",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "loot_score breaks bts2 tie (reverse)",
+      "a": {
+        "bts2": "7",
+        "loot_score": "2000000",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "three_star_count breaks loot tie",
+      "a": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 4,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 2,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "three_star_count breaks loot tie (reverse)",
+      "a": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 2,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "7",
+        "loot_score": "3000000",
+        "three_star_count": 4,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "higher average destruction (9000/3=3000 vs 5000/2=2500)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 9000,
+        "attacks_done": 3,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 5000,
+        "attacks_done": 2,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "higher sum but lower average loses (9000/4 vs 6000/2)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 9000,
+        "attacks_done": 4,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 6000,
+        "attacks_done": 2,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "lower sum but higher average wins (6000/2 vs 9000/4)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 6000,
+        "attacks_done": 2,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 9000,
+        "attacks_done": 4,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "zero attacks counts as average 0 (a)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 100,
+        "attacks_done": 1,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "zero attacks counts as average 0 (b)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 100,
+        "attacks_done": 1,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 0,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "equal average (6000/2 vs 3000/1) earlier score_reached_at first",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 6000,
+        "attacks_done": 2,
+        "score_reached_at": 100,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 3000,
+        "attacks_done": 1,
+        "score_reached_at": 200,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    },
+    {
+      "name": "equal average later score_reached_at after",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 6000,
+        "attacks_done": 2,
+        "score_reached_at": 300,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 3000,
+        "attacks_done": 1,
+        "score_reached_at": 200,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": false
+    },
+    {
+      "name": "wallet bytes ascending break last tie",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 100,
+        "wallet_hex": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 100,
+        "wallet_hex": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "expect": true
+    },
+    {
+      "name": "wallet bytes ascending break last tie (reverse)",
+      "a": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 100,
+        "wallet_hex": "0202020202020202020202020202020202020202020202020202020202020202"
+      },
+      "b": {
+        "bts2": "0",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 100,
+        "wallet_hex": "0101010101010101010101010101010101010101010101010101010101010101"
+      },
+      "expect": false
+    },
+    {
+      "name": "equal keys a,b",
+      "a": {
+        "bts2": "5",
+        "loot_score": "1000000",
+        "three_star_count": 1,
+        "destruction_sum_bps": 3000,
+        "attacks_done": 1,
+        "score_reached_at": 9,
+        "wallet_hex": "0707070707070707070707070707070707070707070707070707070707070707"
+      },
+      "b": {
+        "bts2": "5",
+        "loot_score": "1000000",
+        "three_star_count": 1,
+        "destruction_sum_bps": 3000,
+        "attacks_done": 1,
+        "score_reached_at": 9,
+        "wallet_hex": "0707070707070707070707070707070707070707070707070707070707070707"
+      },
+      "expect": false
+    },
+    {
+      "name": "bts2 dominates later fields",
+      "a": {
+        "bts2": "10",
+        "loot_score": "0",
+        "three_star_count": 0,
+        "destruction_sum_bps": 0,
+        "attacks_done": 0,
+        "score_reached_at": 999,
+        "wallet_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "b": {
+        "bts2": "9",
+        "loot_score": "99000000",
+        "three_star_count": 99,
+        "destruction_sum_bps": 9999,
+        "attacks_done": 1,
+        "score_reached_at": 1,
+        "wallet_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": true
+    }
+  ],
+  "winners": [
+    {
+      "entrants": 1000,
+      "qualified": 500,
+      "expect": 100
+    },
+    {
+      "entrants": 1000,
+      "qualified": 50,
+      "expect": 50
+    },
+    {
+      "entrants": 5,
+      "qualified": 10,
+      "expect": 1
+    },
+    {
+      "entrants": 5,
+      "qualified": 3,
+      "expect": 1
+    },
+    {
+      "entrants": 1000,
+      "qualified": 0,
+      "expect": 0
+    },
+    {
+      "entrants": 100000,
+      "qualified": 100000,
+      "expect": 10000
+    },
+    {
+      "entrants": 15,
+      "qualified": 15,
+      "expect": 1
+    },
+    {
+      "entrants": 19,
+      "qualified": 19,
+      "expect": 1
+    },
+    {
+      "entrants": 20,
+      "qualified": 20,
+      "expect": 2
+    },
+    {
+      "entrants": 1,
+      "qualified": 1,
+      "expect": 1
+    }
+  ],
+  "brackets": {
+    "total_weight": [
+      {
+        "winners": 0,
+        "expect": 0
+      },
+      {
+        "winners": 1,
+        "expect": 1000
+      },
+      {
+        "winners": 2,
+        "expect": 1600
+      },
+      {
+        "winners": 3,
+        "expect": 2000
+      },
+      {
+        "winners": 40,
+        "expect": 4930
+      },
+      {
+        "winners": 100,
+        "expect": 10000
+      },
+      {
+        "winners": 1000,
+        "expect": 86050
+      }
+    ],
+    "bracket_weight": [
+      {
+        "rank": 1,
+        "winners": 100,
+        "expect": 1000
+      },
+      {
+        "rank": 2,
+        "winners": 100,
+        "expect": 600
+      },
+      {
+        "rank": 3,
+        "winners": 100,
+        "expect": 400
+      },
+      {
+        "rank": 4,
+        "winners": 100,
+        "expect": 150
+      },
+      {
+        "rank": 10,
+        "winners": 100,
+        "expect": 150
+      },
+      {
+        "rank": 11,
+        "winners": 100,
+        "expect": 110
+      },
+      {
+        "rank": 25,
+        "winners": 100,
+        "expect": 110
+      },
+      {
+        "rank": 26,
+        "winners": 100,
+        "expect": 82
+      },
+      {
+        "rank": 50,
+        "winners": 100,
+        "expect": 82
+      },
+      {
+        "rank": 51,
+        "winners": 100,
+        "expect": 65
+      },
+      {
+        "rank": 100,
+        "winners": 100,
+        "expect": 65
+      },
+      {
+        "rank": 101,
+        "winners": 100,
+        "expect": 0
+      },
+      {
+        "rank": 0,
+        "winners": 100,
+        "expect": 0
+      },
+      {
+        "rank": 100,
+        "winners": 1000,
+        "expect": 150
+      },
+      {
+        "rank": 101,
+        "winners": 1000,
+        "expect": 110
+      },
+      {
+        "rank": 1,
+        "winners": 1,
+        "expect": 1000
+      },
+      {
+        "rank": 2,
+        "winners": 1,
+        "expect": 0
+      },
+      {
+        "rank": 2,
+        "winners": 2,
+        "expect": 600
+      }
+    ]
+  },
+  "prizes": {
+    "pool_net": "10515000000",
+    "winners": 100,
+    "entries": [
+      {
+        "rank": 1,
+        "expect": "1051500000"
+      },
+      {
+        "rank": 2,
+        "expect": "630900000"
+      },
+      {
+        "rank": 3,
+        "expect": "420600000"
+      },
+      {
+        "rank": 4,
+        "expect": "157725000"
+      },
+      {
+        "rank": 11,
+        "expect": "115665000"
+      },
+      {
+        "rank": 26,
+        "expect": "86223000"
+      },
+      {
+        "rank": 51,
+        "expect": "68347500"
+      }
+    ],
+    "sum_over_ranks": [
+      1,
+      100
+    ]
+  },
+  "simdata": [
+    {
+      "N": 1000,
+      "rebuys_1": 180,
+      "rebuys_2": 7,
+      "gross_prize_pool": "14020000000",
+      "pool_fee": "3505000000",
+      "direct_rebuy_fees": "2080000000",
+      "pool_net": "10515000000"
+    },
+    {
+      "N": 2000,
+      "rebuys_1": 351,
+      "rebuys_2": 16,
+      "gross_prize_pool": "27980000000",
+      "pool_fee": "6995000000",
+      "direct_rebuy_fees": "4150000000",
+      "pool_net": "20985000000"
+    },
+    {
+      "N": 3000,
+      "rebuys_1": 463,
+      "rebuys_2": 26,
+      "gross_prize_pool": "40820000000",
+      "pool_fee": "10205000000",
+      "direct_rebuy_fees": "5670000000",
+      "pool_net": "30615000000"
+    },
+    {
+      "N": 5000,
+      "rebuys_1": 816,
+      "rebuys_2": 42,
+      "gross_prize_pool": "68840000000",
+      "pool_fee": "17210000000",
+      "direct_rebuy_fees": "9840000000",
+      "pool_net": "51630000000"
+    },
+    {
+      "N": 10000,
+      "rebuys_1": 1615,
+      "rebuys_2": 83,
+      "gross_prize_pool": "137280000000",
+      "pool_fee": "34320000000",
+      "direct_rebuy_fees": "19470000000",
+      "pool_net": "102960000000"
+    },
+    {
+      "N": 50000,
+      "rebuys_1": 8070,
+      "rebuys_2": 380,
+      "gross_prize_pool": "684200000000",
+      "pool_fee": "171050000000",
+      "direct_rebuy_fees": "95900000000",
+      "pool_net": "513150000000"
+    },
+    {
+      "N": 100000,
+      "rebuys_1": 16166,
+      "rebuys_2": 821,
+      "gross_prize_pool": "1372580000000",
+      "pool_fee": "343145000000",
+      "direct_rebuy_fees": "194500000000",
+      "pool_net": "1029435000000"
+    }
+  ]
+}

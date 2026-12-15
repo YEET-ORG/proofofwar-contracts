@@ -1543,6 +1543,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ranked_season_v4"
+version = "0.1.0"
+dependencies = [
+ "pinocchio 0.12.0",
+ "pow_kit",
+ "serde_json",
+]
+
+[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"

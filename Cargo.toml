@@ -5,6 +5,7 @@ members = [
     "pinocchio/pow_commerce",
     "pinocchio/pow_lootbox",
     "pinocchio/pow_clan_war",
+    "pinocchio/ranked_season_v4",
     "commerce_core",
 ]
 
