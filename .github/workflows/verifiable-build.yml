@@ -1,0 +1,40 @@
+name: Verifiable build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [pow_commerce, pow_lootbox, pow_clan_war]
+    env:
+      # The image, architecture and toolchain the mainnet programs are built with. verify-from-repo replays the same.
+      BASE_IMAGE: solanafoundation/solana-verifiable-build:4.4.2
+      ARCH: v3
+      SBF_ARGS: --tools-version v1.58
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install solana-verify
+        run: cargo install solana-verify --version 0.5.2 --locked
+      - name: Build ${{ matrix.program }} in the reproducible image
+        run: |
+          solana-verify build --library-name ${{ matrix.program }} --base-image "$BASE_IMAGE" --arch "$ARCH" \
+            "--cargo-build-sbf-args=$SBF_ARGS" .
+      - name: Executable hash
+        run: |
+          solana-verify get-executable-hash target/deploy/${{ matrix.program }}.so | tee target/deploy/${{ matrix.program }}.sha256
+          sha256sum target/deploy/${{ matrix.program }}.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.program }}
+          path: |
+            target/deploy/${{ matrix.program }}.so
+            target/deploy/${{ matrix.program }}.sha256

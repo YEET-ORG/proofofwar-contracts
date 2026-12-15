@@ -1,0 +1,19 @@
+[package]
+name = "pow_lootbox"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Program only: adding "lib" here silently turns link-time optimization off. See pow_kit.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "0.12.0", default-features = false, features = ["cpi", "copy"] }
+pow_kit = { path = "../pow_kit" }
+
+# Reference implementations for the differential tests of src/vrf.rs; never linked on-chain.
+[dev-dependencies]
+solana-vrf-api = { git = "https://github.com/magicblock-labs/solana-vrf", rev = "4c6c97d150ba0740b7a8f12382654983081db0e0" }
+solana-curve25519 = "=3.0.0"
+curve25519-dalek = "4"

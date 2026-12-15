@@ -1,0 +1,14 @@
+[package]
+name = "pow_commerce"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Program only: adding "lib" here silently turns link-time optimization off. See pow_kit.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "0.12.0", default-features = false, features = ["cpi", "copy"] }
+pow_kit = { path = "../pow_kit" }
+pow-commerce-core = { path = "../../commerce_core" }

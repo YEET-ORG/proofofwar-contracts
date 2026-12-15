@@ -1,0 +1,12 @@
+[package]
+name = "pow_kit"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Shared by pow_commerce and pow_lootbox. It must stay a separate library: a program crate that is
+# also a `lib` is built without link-time optimization, which costs about 8 KB of rent per program.
+[dependencies]
+pinocchio = { version = "0.12.0", default-features = false, features = ["cpi", "copy"] }
+solana-sha256-hasher = { version = "3.1.0", features = ["sha2"] }
+solana-address = { version = "2.9.1", features = ["curve25519"] }

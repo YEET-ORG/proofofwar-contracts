@@ -1,0 +1,13 @@
+[package]
+name = "pow_clan_war"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Program only: adding "lib" here silently turns link-time optimization off.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pinocchio = { version = "0.12.0", default-features = false, features = ["cpi", "copy"] }
+pow_kit = { path = "../pow_kit" }

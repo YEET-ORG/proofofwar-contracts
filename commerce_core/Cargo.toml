@@ -1,0 +1,9 @@
+[package]
+name = "pow-commerce-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Deterministic purchase policy shared by the future commerce program and native tests"
+
+[lib]
+crate-type = ["lib"]

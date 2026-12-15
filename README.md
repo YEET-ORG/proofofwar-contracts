@@ -1,0 +1,29 @@
+# Proof of War contracts
+
+Source of the Solana programs behind [Proof of War](https://proofofwar.fun), published so anyone can check that the
+code running on mainnet is the code in this repository (verified builds).
+
+| Program | Mainnet address | Folder |
+|---|---|---|
+| Proof of War Shop | `PoWxc8zHf3EqhHQSurazeRj3DMJFbGaiP4TqaATShop` | `pinocchio/pow_commerce` (with `commerce_core`) |
+| Proof of War Loot Box | `PowN8zruNzfrgWzfapEoDJ7r8p9UxSbWP13BWNZ9Box` | `pinocchio/pow_lootbox` |
+| Proof of War Legion War | `PowDcGth7nCnKtLs8dpzRPp9yj4EUraHUhhenoU1War` | `pinocchio/pow_clan_war` |
+
+`pinocchio/pow_kit` holds the shared entrypoint, account and role helpers. All programs are written with
+[Pinocchio](https://github.com/anza-xyz/pinocchio).
+
+## Verify a deployment
+
+Install [solana-verify](https://github.com/solana-foundation/solana-verifiable-build) and Docker, then for example:
+
+```bash
+solana-verify verify-from-repo -um --program-id PowN8zruNzfrgWzfapEoDJ7r8p9UxSbWP13BWNZ9Box \
+  https://github.com/YEET-ORG/proofofwar-contracts --mount-path pinocchio/pow_lootbox --library-name pow_lootbox
+```
+
+The command builds the program in the reproducible Docker image and compares its hash with the program on chain.
+Verification status is also shown on Solana Explorer, Solscan and [verify.osec.io](https://verify.osec.io).
+
+## Security
+
+Report vulnerabilities to **security@proofofwar.fun**. Please do not open public issues for security problems.

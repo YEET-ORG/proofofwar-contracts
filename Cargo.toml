@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "pinocchio/pow_kit",
+    "pinocchio/pow_commerce",
+    "pinocchio/pow_lootbox",
+    "pinocchio/pow_clan_war",
+    "commerce_core",
+]
+
+# The release settings every program was built with before this workspace existed (moved here from each
+# program's Cargo.toml, since Cargo only reads profiles from the workspace root).
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+opt-level = "z"
+
+# Measured: small handlers on top of shared helpers optimized as "s" give the smallest binary.
+[profile.release.package."*"]
+opt-level = "s"
